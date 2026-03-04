@@ -1,38 +1,30 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { predictions, type InsertPrediction, type Prediction } from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getPredictions(): Promise<Prediction[]>;
+  createPrediction(pred: InsertPrediction & {
+    cropRecommendation: string;
+    yieldPrediction: number;
+    pestRisk: string;
+    irrigationGuidance: string;
+  }): Promise<Prediction>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getPredictions(): Promise<Prediction[]> {
+    return await db.select().from(predictions).orderBy(predictions.createdAt);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createPrediction(pred: InsertPrediction & {
+    cropRecommendation: string;
+    yieldPrediction: number;
+    pestRisk: string;
+    irrigationGuidance: string;
+  }): Promise<Prediction> {
+    const [inserted] = await db.insert(predictions).values(pred).returning();
+    return inserted;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
