@@ -1,4 +1,3 @@
-import { db } from "./db";
 import { predictions, type InsertPrediction, type Prediction } from "@shared/schema";
 
 export interface IStorage {
@@ -11,9 +10,16 @@ export interface IStorage {
   }): Promise<Prediction>;
 }
 
-export class DatabaseStorage implements IStorage {
+export class MemStorage implements IStorage {
+  private predictions: Prediction[] = [];
+  private currentId = 1;
+
   async getPredictions(): Promise<Prediction[]> {
-    return await db.select().from(predictions).orderBy(predictions.createdAt);
+    return this.predictions.slice().sort((a, b) => {
+      const timeA = a.createdAt ? a.createdAt.getTime() : 0;
+      const timeB = b.createdAt ? b.createdAt.getTime() : 0;
+      return timeA - timeB;
+    });
   }
 
   async createPrediction(pred: InsertPrediction & {
@@ -22,9 +28,14 @@ export class DatabaseStorage implements IStorage {
     pestRisk: string;
     irrigationGuidance: string;
   }): Promise<Prediction> {
-    const [inserted] = await db.insert(predictions).values(pred).returning();
-    return inserted;
+    const newPrediction: Prediction = {
+      ...pred,
+      id: this.currentId++,
+      createdAt: new Date(),
+    };
+    this.predictions.push(newPrediction);
+    return newPrediction;
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();

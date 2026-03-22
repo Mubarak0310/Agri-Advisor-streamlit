@@ -8,8 +8,8 @@ export default function Dashboard() {
   const { data: predictions, isLoading } = usePredictions();
   const generateData = useGenerateSyntheticData();
 
-  const latestPrediction = predictions && predictions.length > 0 
-    ? predictions[predictions.length - 1] 
+  const latestPrediction = predictions && predictions.length > 0
+    ? predictions[predictions.length - 1]
     : null;
 
   return (
@@ -17,8 +17,8 @@ export default function Dashboard() {
       {/* Top Navigation */}
       <header className="sticky top-0 z-50 glass-panel border-b border-white/20 border-t-0 border-x-0 rounded-none px-6 py-4 flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <div className="bg-primary/10 p-2 rounded-xl text-primary">
-            <Sprout className="w-6 h-6" />
+          <div className="bg-primary/5 p-1 rounded-xl flex items-center justify-center">
+            <img src="/favicon.ico" alt="AgriSmart AI Logo" className="w-8 h-8 object-contain" />
           </div>
           <div>
             <h1 className="text-xl font-bold font-display text-foreground leading-tight">AgriSmart AI</h1>
@@ -44,7 +44,7 @@ export default function Dashboard() {
 
       {/* Main Layout */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-        
+
         {/* Abstract Background Element */}
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
@@ -62,11 +62,11 @@ export default function Dashboard() {
         {/* Main Content Area */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8 relative z-10">
           <div className="max-w-7xl mx-auto space-y-8">
-            
+
             {/* Header section for content */}
             <div>
               <h2 className="text-3xl font-bold font-display text-foreground flex items-center gap-3">
-                Field Intelligence Overview 
+                Field Intelligence Overview
                 {isLoading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
               </h2>
               <p className="text-muted-foreground mt-2">Latest AI-driven insights based on your environmental data.</p>
